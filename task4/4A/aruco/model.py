@@ -1,0 +1,178 @@
+
+from sys import platform
+import numpy as np
+import subprocess
+import cv2 as cv       # OpenCV Library
+import shutil
+import ast
+import sys
+import os
+
+
+import torch
+import torch.nn as nn
+from PIL import Image
+import torch.nn.functional as F
+from torchvision import datasets, models, transforms
+import pathlib
+
+arena_path = "/home/sriman/Desktop/eYantra/task2/sample (1).png"            # Path of generated arena image
+event_list = []
+detected_list = []
+
+detected_list = []
+numbering_list = []
+img_name_list = []
+
+Classes= ['combat','destroyedbuilding','fire','humanitarianaid','militaryvehicles']  
+
+transformer = transforms.Compose([
+            transforms.CenterCrop(224),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        ])
+
+coordinates_list = [
+    (119, 176, 157, 214), 
+    (334, 391, 145, 202),  
+    (335, 392, 464, 521),  
+    (467, 524, 459, 516),  
+    (597, 654, 154, 211)  
+]
+event_list = []
+
+output_directory = "event_crops"
+
+device = torch.device('cpu')
+
+
+combat = "combat"
+rehab = "humanitarianaid"
+military_vehicles = "militaryvehicles"
+fire = "fire"
+destroyed_building = "destroyedbuilding"
+
+# Extracting Events from Arena
+def arena_image(arena_path):            # NOTE: This function has already been done for you, don't make any changes in it.
+    frame = cv.imread(arena_path)
+    arena = cv.resize(frame, (700, 700))
+    return arena 
+
+def event_identification(arena):        # NOTE: You can tweak this function in case you need to give more inputs 
+
+
+    os.makedirs(output_directory, exist_ok=True)
+    i=0
+    for coords in coordinates_list:
+        y1, y2, x1, x2 = coords
+        cropped_image = arena[y1:y2, x1:x2]
+        cropped_image= cv.resize(cropped_image, (50, 50))
+
+        filename = f"event_{i + 1}.jpg"
+        i=i+1
+        file_path = os.path.join(output_directory, filename)
+
+        cv.imwrite(file_path, cropped_image)
+        event_list.append(file_path)
+
+
+    return event_list
+
+# Event Detection
+def classify_event(image):
+    model = models.resnet18(pretrained=False)
+    num_ftrs = model.fc.in_features
+    model.fc = nn.Linear(num_ftrs, 5)
+
+    model = model.to(device)
+    model.load_state_dict(torch.load('/home/sriman/Desktop/eYantra/task2/models/trained_model8.pth', map_location='cpu'))
+   
+    model.eval()
+
+    imag = Image.open(image)
+    transformed_image = transformer(imag)
+    transformed_image = transformed_image.unsqueeze(0)
+    images = transformed_image.to(device)
+
+    outputs = model(images)
+
+    _,prediction=torch.max(outputs.data,1)
+    value=(prediction.item())
+    event=Classes[value]
+    return event
+
+def classification(event_list):
+    for img_index in range(0,5):
+        img = event_list[img_index]
+        detected_event = classify_event(img)
+        print((img_index + 1), detected_event)
+        if detected_event == combat:
+            detected_list.append("combat")
+        if detected_event == rehab:
+            detected_list.append("rehab")
+        if detected_event == military_vehicles:
+            detected_list.append("militaryvehicles")
+        if detected_event == fire:
+            detected_list.append("fire")
+        if detected_event == destroyed_building:
+            detected_list.append("destroyedbuilding")
+    os.remove('arena.png')
+    return detected_list
+
+def detected_list_processing(detected_list):
+    try:
+        detected_events = open("detected_events.txt", "w")
+        detected_events.writelines(str(detected_list))
+    except Exception as e:
+        print("Error: ", e)
+
+def input_function():
+    if platform == "win32":
+        try:
+            subprocess.run("input.exe")
+        except Exception as e:
+            print("Error: ", e)
+    if platform == "linux":
+        try:
+            subprocess.run("./input")
+        except Exception as e:
+            print("Error: ", e)
+
+def output_function():
+    if platform == "win32":
+        try:
+            subprocess.run("output.exe")
+        except Exception as e:
+            print("Error: ", e)
+    if platform == "linux":
+        try:
+            subprocess.run("./output")
+        except Exception as e:
+            print("Error: ", e)
+
+###################################################################################################
+def main():
+    ##### Input #####
+    #################
+
+    ##### Process #####
+    arena = arena_image(arena_path)
+    event_list = event_identification(arena)
+    detected_list = classification(event_list)
+    detected_list_processing(detected_list)
+    print("fuck")
+    ###################
+
+    ##### Output #####
+    ##################
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        print('Interrupted')
+        if os.path.exists('arena.png'):
+            os.remove('arena.png')
+        if os.path.exists('detected_events.txt'):
+            os.remove('detected_events.txt')
+        sys.exit()

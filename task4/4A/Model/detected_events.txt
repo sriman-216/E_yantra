@@ -1,0 +1,1 @@
+['destroyedbuilding', 'destroyedbuilding', 'destroyedbuilding', 'destroyedbuilding', 'destroyedbuilding']

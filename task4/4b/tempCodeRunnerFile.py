@@ -1,0 +1,1 @@
+cv.COLOR_BGR2GRAY

@@ -1,0 +1,61 @@
+Team ID = eYRC#GG#3788
+Trained weights drive link = "https://drive.google.com/file/d/1-Du_58J6AJR9DyHdULcdfPJkefAAddb2/view?usp=drive_link"
+
+###############################################################################
+'''
+Please write the complete steps taken by your team explaining how you completed Task 2B. It is adviced to be as elaborate as possible.
+
+We're sharing the complete journey of how we tackled Task 2B. Our approach involved using deep learning to build an image classification model, and we'll walk you through the process.
+
+1.Library Setup**:
+   - We started by importing all the essential libraries. Our go-to tools included PyTorch for deep learning, NumPy for numerical operations, and torchvision for handling image data.
+
+2.Data Directory Setup**:
+   - To begin, we set up the paths for our training and testing datasets. These paths pointed to where our image data was stored, neatly organized into separate folders for convenience.
+
+3.Data Preprocessing**:
+   - We created a transformation pipeline for our image data using torchvision.transforms. This involved resizing images, converting them into tensors, and ensuring that pixel values were normalized. These steps were crucial for getting the data ready for training.
+
+4.Data Loading**:
+   - Data loaders are workhorses when it comes to handling large datasets. We defined batch sizes for our data loaders, which helped us efficiently load and iterate through our training and testing datasets. They played a pivotal role in our project.
+
+5.Model Selection and Modification**:
+   - Our choice for the image classification task was a pre-trained ResNet-18 model. It's a robust architecture for this purpose. We customized it by adapting the final fully connected layer to match our specific output class count—5, in our case.
+
+6.Hyperparameter Decision**:
+   - The team collectively discussed and determined essential hyperparameters: the number of training epochs, batch size, and learning rate. These choices had a significant impact on the success of our model.
+
+7.Optimization Strategy**:
+   - For training the model's fully connected layer parameters, we opted for the Adam optimizer. Additionally, we chose the CrossEntropyLoss function as the most suitable loss function for multi-class classification.
+
+8.Training Loop Kick-off**:
+   - The fun began as we initiated the training loop, looping through our defined number of epochs. Within this loop, we collectively executed a series of actions:
+     - We efficiently worked through the training data loader.
+     - Data was seamlessly transferred to the GPU if available, making the most of our hardware.
+     - The model was put to work with a forward pass, generating predictions for each batch.
+     - We kept a keen eye on the loss, which indicated the difference between our model's predictions and the actual ground truth labels.
+     - After the forward pass, gradients were reset, backpropagation was performed, and the model's parameters were updated.
+     - We diligently recorded the total loss for each epoch.
+
+9.Training Progress Updates**:
+   - During training, we kept everyone in the loop by printing updates that included the current epoch and the loss incurred. This gave us a real-time sense of our model's progress.
+
+10.Model Preservation**:
+    - It was a collective decision to preserve the trained model's state dictionary to a file named 'trained_model5.pth'. We knew this would come in handy for future tasks.
+
+11.Evaluation Mode Activation**:
+    - As a team, we shifted the model into evaluation mode using model.eval(). This mode prepared our model for prediction and evaluation.
+
+12.Test Accuracy Preparation**:
+    - We readied the variables needed to calculate and track the test accuracy. We also ensured that we knew the count of test samples awaiting evaluation.
+
+13.Testing Loop**:
+    - As a team, we navigated through the testing data loader. In this phase, we made predictions and compared them to the true labels.
+
+14. Test Accuracy Calculations**:
+    - Together, we calculated the overall test accuracy by counting the number of correct predictions divided by the total number of test samples.
+
+15.Test Accuracy Presentation**:
+    - To conclude, we displayed the impressive test accuracy achieved by our model. It was the culmination of our collaborative effort.
+
+These steps reflect our team's journey in building and training an image classification model. We're proud to say that our model achieved a remarkable score of 38 out of 40 on the test data.
